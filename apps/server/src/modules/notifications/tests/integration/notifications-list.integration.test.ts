@@ -443,9 +443,12 @@ describe('notifications.list (issue #31, vertical-slice step 9)', () => {
     return { owner, requester, requestId, eventId, notifications };
   }
 
+  /** A request lapses after fourteen days, so a fixed date makes these tests fail two weeks later. */
+  const yesterday = (): Date => new Date(Date.now() - 24 * 60 * 60 * 1000);
+
   describe('Scenario: A connection request reaches its owner’s bell (issue #218)', () => {
     it('answers one connections notification carrying the request identifier and nothing else', async () => {
-      const occurredAt = new Date('2026-08-14T12:00:00.000Z');
+      const occurredAt = yesterday();
       const { owner, requestId, eventId, notifications } = await seedDeliveredConnectionRequest({
         ownerHandle: 'dusty_conn_owner',
         requesterHandle: 'dusty_conn_asker',
@@ -474,7 +477,7 @@ describe('notifications.list (issue #31, vertical-slice step 9)', () => {
       const { owner, requestId, notifications } = await seedDeliveredConnectionRequest({
         ownerHandle: 'dusty_conn_decided_owner',
         requesterHandle: 'dusty_conn_decided_asker',
-        occurredAt: new Date('2026-08-14T12:00:00.000Z'),
+        occurredAt: yesterday(),
       });
 
       const caller = callerFor(notifications, await bearerFor(owner.authUserId));
@@ -507,7 +510,7 @@ describe('notifications.list (issue #31, vertical-slice step 9)', () => {
       const { owner, eventId, notifications } = await seedDeliveredConnectionRequest({
         ownerHandle: 'dusty_conn_dismiss_owner',
         requesterHandle: 'dusty_conn_dismiss_asker',
-        occurredAt: new Date('2026-08-14T12:00:00.000Z'),
+        occurredAt: yesterday(),
       });
 
       const caller = callerFor(notifications, await bearerFor(owner.authUserId));
@@ -525,7 +528,7 @@ describe('notifications.list (issue #31, vertical-slice step 9)', () => {
       const { eventId, notifications } = await seedDeliveredConnectionRequest({
         ownerHandle: 'dusty_conn_theirs_owner',
         requesterHandle: 'dusty_conn_theirs_asker',
-        occurredAt: new Date('2026-08-14T12:00:00.000Z'),
+        occurredAt: yesterday(),
       });
       const stranger = await seedOnboardedUser('dusty_conn_theirs_stranger');
 
